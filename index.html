@@ -1,0 +1,84 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>서울대 한국어 2A 1과 – 말하기 2 어휘 연습</title><style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f6fa; color: #172437; font: 16px/1.7 system-ui, 'Malgun Gothic', sans-serif; }
+main { max-width: 760px; margin: auto; padding: 20px 16px 40px; }
+h1 { font-size: clamp(22px, 5vw, 30px); line-height: 1.35; margin: 8px 0; }
+h2 { font-size: 20px; }
+header p, .muted { color: #536278; }
+nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 20px 0; }
+button { font: inherit; cursor: pointer; border: 1px solid #bac6d5; background: white; color: #172437; border-radius: 10px; padding: 11px 14px; min-height: 48px; }
+button.active, button.primary { background: #174b83; color: white; border-color: #174b83; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, select:focus-visible { outline: 3px solid #d39124; outline-offset: 3px; }
+.panel { background: white; border: 1px solid #d9e0e9; border-radius: 14px; padding: 18px; margin: 16px 0; }
+.line { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; margin: 16px 0; line-height: 2.2; }
+.line b { color: #174b83; font-size: 14px; }
+.line.mariko b { color: #96521a; }
+.speech { min-width: 0; overflow-wrap: anywhere; }
+.bank { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; background: #eef3f9; border-radius: 9px; margin-bottom: 18px; }
+.bank span { background: white; border: 1px solid #c7d4e2; border-radius: 6px; padding: 4px 9px; }
+select { font: inherit; color: #174b83; background: #fff; border: 1px solid #7d9bbb; border-radius: 7px; min-height: 44px; max-width: 100%; padding: 5px 6px; vertical-align: middle; }
+select:disabled { opacity: 1; }
+select.correct { border: 2px solid #14643d; color: #14643d; }
+select.wrong { border: 2px solid #aa2929; color: #aa2929; }
+.correct { color: #14643d; }
+.key { font-size: 14px; color: #aa2929; display: inline-block; margin: 0 4px; max-width: 100%; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions button { flex: 1 1 120px; }
+.primary { width: 100%; margin-bottom: 10px; }
+progress { width: 100%; height: 12px; accent-color: #174b83; }
+.score { font-size: 32px; font-weight: 800; color: #174b83; text-align: center; }
+.score-detail { text-align: center; }
+footer { text-align: center; font-size: 13px; color: #536278; }
+[hidden] { display: none !important; }
+#completed .line { line-height: 1.8; }
+#completed strong { color: #174b83; }
+@media (max-width: 480px) {
+  main { padding: 12px 12px 28px; }
+  .panel { padding: 14px; margin: 12px 0; }
+  nav { margin: 14px 0; }
+  nav button { padding: 10px 6px; }
+  .line { grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 15px 0; }
+  .bank { gap: 6px; padding: 9px; }
+  .bank span { padding: 3px 7px; }
+  select { font-size: 16px; min-height: 48px; margin: 2px 0; }
+}
+</style></head><body><main><header><div class="muted">서울대 한국어 2A · 1과</div><h1>말하기 2 — 어휘 빈칸 채우기</h1><p>보기에서 알맞은 단어를 골라 대화를 완성하세요.</p></header><nav id="tabs" aria-label="대화문 선택"></nav><div id="overall"></div><section class="panel" id="quiz"></section><section class="panel"><div id="progressText" aria-live="polite"></div><progress id="progress" max="10" value="0"></progress><div id="result" aria-live="polite"></div><button id="grade" class="primary">정답 및 점수 확인</button><div class="actions"><button id="reset">다시 풀기</button><button id="next">다음 대화문</button></div></section><section id="completed" class="panel" hidden aria-labelledby="completedTitle"></section><section id="summary" class="panel" hidden></section><footer>대화문 4개 · 총 40개 빈칸 · 학습 결과는 외부로 전송되지 않습니다.</footer></main><script>const data=[["운동", "마리코 씨는 {주말에} {보통} 뭐 하세요?", "집에서 {쉬거나} {친구를} 만나요. 샤오밍 씨는요?", "저는 주말에는 항상 {운동을} 해요.", "무슨 운동을 해요?", "{수영}이나 {농구를} 해요.", "그래요? 저도 {매일} 수영을 해요.", "어, 우리는 {취미가} {같네요}."], ["영화", "마리코 씨는 {주말에} {보통} 뭐 하세요?", "책을 {읽거나} {청소를} 해요. 샤오밍 씨는요?", "저는 주말에는 항상 {영화를} 봐요.", "무슨 영화를 봐요?", "{코미디 영화}나 {액션 영화를} 봐요.", "그래요? 저도 영화를 {자주} 봐요.", "어, 우리는 {취미가} {같네요}."], ["요리", "마리코 씨는 {주말에} {보통} 뭐 하세요?", "{쇼핑을} 하거나 {운동을} 해요. 샤오밍 씨는요?", "저는 주말에는 항상 {요리를} 해요.", "무슨 요리를 해요?", "{한국 요리}나 {중국 요리를} 해요.", "그래요? 저도 {매주 토요일에} 요리를 배워요.", "어, 우리는 {취미가} {같네요}."], ["독서", "마리코 씨는 {주말에} {보통} 뭐 하세요?", "{숙제를} 하거나 {산책을} 해요. 샤오밍 씨는요?", "저는 주말에는 항상 {책을} 읽어요.", "무슨 책을 읽어요?", "{소설책}이나 {잡지를} 읽어요.", "그래요? 저도 소설책을 {아주} 좋아해요.", "어, 우리는 {취미가} {같네요}."]];
+const keys=data.map(d=>d.slice(1).flatMap(l=>Array.from(l.matchAll(/\{([^}]+)\}/g),m=>m[1])));const banks=keys.map(k=>[...k].sort((a,b)=>a.localeCompare(b,'ko')));const fresh=()=>({answers:Array(10).fill(''),graded:false});let states=data.map(fresh),current=0;const $=id=>document.getElementById(id);const score=i=>keys[i].filter((k,j)=>k===states[i].answers[j]).length;function select(i){current=i;render();window.scrollTo(0,0)}
+function progress(){const s=states[current],n=s.answers.filter(Boolean).length;$('progress').value=n;$('progressText').textContent=`채운 빈칸: ${n} / 10`;$('grade').disabled=n!==10||s.graded;}
+function render(){const s=states[current],d=data[current],k=keys[current];$('tabs').replaceChildren();data.forEach((x,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${x[0]}${states[i].graded?' ✓':''}`;b.className=i===current?'active':'';b.setAttribute('aria-pressed',i===current);b.onclick=()=>select(i);$('tabs').append(b)});$('overall').textContent=`학습 완료: ${states.filter(x=>x.graded).length} / 4`;const q=$('quiz');q.replaceChildren();const h=document.createElement('h2');h.textContent=`대화문 ${current+1}. ${d[0]}`;q.append(h);const label=document.createElement('b');label.textContent='보기';q.append(label);const bank=document.createElement('div');bank.className='bank';banks[current].forEach(w=>{const span=document.createElement('span');span.textContent=w;bank.append(span)});q.append(bank);let j=0;d.slice(1).forEach((line,i)=>{const row=document.createElement('div');row.className=i%2?'line mariko':'line';const who=document.createElement('b');who.textContent=i%2?'마리코':'샤오밍';const content=document.createElement('div');content.className='speech';line.split(/(\{[^}]+\})/g).forEach(part=>{if(!part.startsWith('{')){content.append(document.createTextNode(part));return}const n=j++;const sel=document.createElement('select');sel.setAttribute('aria-label',`빈칸 ${n+1}`);const placeholder=new Option(`${n+1}. 선택`,'');sel.add(placeholder);banks[current].forEach(w=>sel.add(new Option(w,w)));sel.value=s.answers[n];sel.disabled=s.graded;sel.onchange=()=>{s.answers[n]=sel.value;progress()};content.append(sel);if(s.graded){const ok=s.answers[n]===k[n];sel.className=ok?'correct':'wrong';const mark=document.createElement('span');mark.className=ok?'correct':'key';mark.textContent=ok?' ✓ ':` (정답: ${k[n]}) `;content.append(mark)}});row.append(who,content);q.append(row)});$('result').innerHTML=s.graded?`<div class="score">${score(current)*10}점 / 100점</div><p class="score-detail">${score(current)}개 정답 / 10개 빈칸</p>`:'';$('next').textContent=current===3?'첫 번째 대화문':'다음 대화문';progress();renderCompleted();const all=states.every(x=>x.graded);$('summary').hidden=!all;if(all){const total=data.reduce((n,_,i)=>n+score(i),0);$('summary').innerHTML=`<h2>전체 학습 결과</h2><div class="score">${total*2.5}점 / 100점</div><p>40개 빈칸 중 ${total}개 정답</p>`+data.map((x,i)=>`<p>${i+1}. ${x[0]}: ${score(i)*10}점</p>`).join('')+'<button id="resetAll">전체 다시 학습하기</button>';$('resetAll').onclick=()=>{states=data.map(fresh);select(0)}}}
+
+function renderCompleted() {
+  const panel = $('completed');
+  panel.replaceChildren();
+  panel.hidden = !states[current].graded;
+  if (panel.hidden) return;
+  const heading = document.createElement('h2');
+  heading.id = 'completedTitle';
+  heading.textContent = '완성된 대화문 — ' + data[current][0];
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.textContent = '정답이 들어간 대화문입니다. 소리 내어 읽어 보세요.';
+  panel.append(heading, note);
+  data[current].slice(1).forEach((line, i) => {
+    const row = document.createElement('div');
+    row.className = i % 2 ? 'line mariko' : 'line';
+    const who = document.createElement('b');
+    who.textContent = i % 2 ? '마리코' : '샤오밍';
+    const speech = document.createElement('div');
+    speech.className = 'speech';
+    line.split(/(\{[^}]+\})/g).forEach(part => {
+      if (part.startsWith('{')) {
+        const word = document.createElement('strong');
+        word.textContent = part.slice(1, -1);
+        speech.append(word);
+      } else {
+        speech.append(document.createTextNode(part));
+      }
+    });
+    row.append(who, speech);
+    panel.append(row);
+  });
+}
+
+$('grade').onclick=()=>{if(states[current].answers.some(x=>!x)||states[current].graded)return;states[current].graded=true;render();$('result').scrollIntoView({block:'center'})};$('reset').onclick=()=>{states[current]=fresh();select(current)};$('next').onclick=()=>select((current+1)%4);render();</script></body></html>
